@@ -1,0 +1,47 @@
+﻿import http from 'node:http';
+import { randomUUID } from 'node:crypto';
+import { Readable } from 'node:stream';
+import worker from './dist/server/index.js';
+
+const host = '127.0.0.1:8794';
+const origin = 'http://' + host;
+const editor = 'local@example.invalid';
+const objects = new Map();
+const BUCKET = {
+  async get(key) {
+    const object = objects.get(key);
+    return object && { etag: object.etag, json: async () => JSON.parse(object.body) };
+  },
+  async put(key, body, { onlyIf } = {}) {
+    const current = objects.get(key);
+    if (onlyIf?.etagMatches && current?.etag !== onlyIf.etagMatches) return null;
+    if (onlyIf?.etagDoesNotMatch === '*' && current) return null;
+    const etag = randomUUID();
+    objects.set(key, { body, etag });
+    return { etag };
+  }
+};
+
+http.createServer(async (incoming, outgoing) => {
+  try {
+    const url = new URL(incoming.url, origin);
+    if (incoming.headers.host !== host || url.origin !== origin) {
+      outgoing.writeHead(403).end();
+      return;
+    }
+    const headers = new Headers(incoming.headers);
+    headers.set('oai-authenticated-user-email', editor);
+    headers.delete('oai-authenticated-user-id');
+    const method = incoming.method;
+    const body = ['GET', 'HEAD'].includes(method) ? undefined : Readable.toWeb(incoming);
+    const response = await worker.fetch(
+      new Request(url, { method, headers, body, duplex: 'half' }),
+      { BUCKET, CONTRACT_EDITORS: editor }
+    );
+    outgoing.writeHead(response.status, Object.fromEntries(response.headers));
+    outgoing.end(Buffer.from(await response.arrayBuffer()));
+  } catch (error) {
+    console.error(error);
+    outgoing.writeHead(500).end();
+  }
+}).listen(Number(host.split(':')[1]), '127.0.0.1', () => console.log(origin));

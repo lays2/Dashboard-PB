@@ -1,0 +1,168 @@
+/* Define a fonte, a paleta e as variáveis reutilizadas no painel. */
+:root {
+  color-scheme:light;
+  font-family:Inter,"Segoe UI",system-ui,sans-serif;
+  color:#252525;
+  background:#f7f6f4;
+  --surface:#fff;
+  --muted:#615a55;
+  --line:#e5e0db;
+  --accent:#ff4f00;
+  --accent-hover:#ff6b29;
+  --accent-ink:#9e3100;
+  --accent-light:#fff0e8;
+  --radius:12px;
+}
+/* Padroniza o cálculo de dimensões, as margens e os tamanhos dos títulos. */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-size:14px}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:1.5rem;letter-spacing:-.045em;line-height:1.12}
+h2{font-size:1.05rem;line-height:1.3;letter-spacing:-.015em}
+h3{font-size:.95rem}
+/* Padroniza os controles e destaca a ação principal e o foco por teclado. */
+button,input,select{font:inherit}
+button{cursor:pointer;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:8px 12px;font-weight:650}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+.primary{background:var(--accent);border-color:var(--accent);color:#211b18}
+.primary:hover{background:var(--accent-hover)}
+/* Centraliza o conteúdo e define a aparência dos painéis. */
+.frame{width:min(1450px,calc(100% - 64px));margin-inline:auto}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+/* Organiza o cabeçalho com logotipo, título e ações. */
+.site-header{background:var(--surface);border-bottom:1px solid var(--line)}
+.header-inner,.identity,.header-actions{display:flex;align-items:center}
+.header-inner{justify-content:space-between;gap:16px;min-height:68px;padding-block:10px}
+.identity{gap:17px}
+.identity img{display:block;width:132px;height:auto}
+.identity h1{border-left:1px solid var(--line);padding-left:17px}
+.header-actions{gap:16px;color:var(--muted);font-size:.82rem;text-align:right}
+/* Empilha as seções do painel com espaçamento entre elas. */
+.dashboard{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-block:22px 32px}
+/* Organiza os campos de filtro, o intervalo de datas e os filtros ativos. O atributo aria-pressed identifica a opção selecionada. */
+.filters{padding:16px 18px;display:grid;gap:14px}
+.filter-header,.filter-footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.filter-header{gap:20px}
+.filter-footer{justify-content:space-between}
+.switch{display:flex;gap:3px;background:#f5f2ef;padding:4px;border-radius:9px}
+.switch button{background:transparent;border-color:transparent;min-height:34px;padding:6px 11px;white-space:nowrap}
+.switch button:hover{border-color:var(--accent)}
+.switch button[aria-pressed=true]{background:var(--accent-light);border-color:#ff9b6f;color:var(--accent-ink)}
+.filter-fields{display:grid;grid-template-columns:minmax(160px,1.5fr) minmax(140px,1fr) minmax(285px,1.35fr) minmax(165px,1fr);gap:12px;align-items:end}
+.filter-fields label{display:grid;gap:5px;min-width:0;font-size:.8rem;font-weight:650}
+.filter-fields input,.filter-fields select{width:100%;min-width:0;height:40px;padding:7px 9px;border:1px solid #d8d1ca;border-radius:8px;color:inherit;background:#fff;font-size:.875rem;font-weight:400}
+.filter-fields input::placeholder{color:var(--muted)}
+.dates{border:0;padding:0;margin:0;min-width:0}
+.dates legend{padding:0;margin-bottom:5px;font-size:.8rem;font-weight:650}
+.dates>div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;color:var(--muted)}
+.date-field{position:relative;min-width:0}
+.date-field input[type=text]{padding-right:34px}
+.date-field input[type=date]{position:absolute;inset:0 0 0 auto;width:32px;padding:0;border:0;background:transparent;color:transparent;cursor:pointer}
+.date-field input[type=date]::-webkit-datetime-edit{display:none}
+.date-field input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;margin:0;padding:10px 6px;cursor:pointer}
+.active-filters{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+.filter-chip{border-radius:5px;background:#f3efeb;padding:4px 7px;font-size:.75rem;overflow-wrap:anywhere}
+.quiet{color:var(--accent-ink);min-height:34px}
+/* Estiliza o aviso e oculta o bloco quando ele está vazio. */
+.notice{padding:10px 13px;border:1px solid #ff9b6f;background:var(--accent-light);border-radius:8px}
+.notice:empty{display:none}
+/* Distribui os indicadores em cartões e destaca os cartões clicáveis quando selecionados. */
+.metrics{display:grid;grid-template-columns:1fr 1.35fr 1fr 1.05fr 1fr;gap:12px}
+.metric{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;gap:7px;min-width:0;min-height:111px;padding:13px 15px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.metric span{font-size:.82rem;font-weight:650}
+.metric strong{font-size:clamp(1.12rem,2vw,1.68rem);letter-spacing:-.05em;font-variant-numeric:tabular-nums;line-height:1.1;overflow-wrap:anywhere}
+.metric small{font-size:.73rem;color:var(--muted);font-weight:400}
+button.metric{border-top:3px solid #ff9b6f}
+button.metric:hover,button.metric[aria-pressed=true]{border-color:var(--accent);background:var(--accent-light)}
+.forecast{padding:16px 18px}
+.forecast p{margin-top:6px;color:var(--muted);font-size:.8rem;line-height:1.4}
+.forecast-months{display:flex;gap:8px;overflow-x:auto}
+.forecast-months:not(:empty){margin-top:10px;padding:4px}
+.forecast-month{display:grid;flex:none;grid-template-rows:auto 86px auto;justify-items:center;gap:5px;min-width:85px;font-size:.78rem;white-space:nowrap}
+.forecast-track{display:flex;align-items:end;width:100%;height:100%;border-bottom:1px solid var(--line)}
+.forecast-bar{width:100%;min-height:2px;border-radius:4px 4px 0 0;background:var(--accent)}
+.forecast-month[aria-pressed=true]{background:var(--accent-light);border-color:var(--accent-ink);color:var(--accent-ink)}
+.forecast-month[aria-pressed=true] .forecast-bar{background:var(--accent-ink)}
+/* Organiza as ações da tabela, incluindo o filtro de revisão. */
+.toolbar,.table-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap}
+.toolbar p{color:var(--muted);line-height:1.4;margin-top:4px;font-size:.8rem}
+#review-filter[aria-pressed=true]{background:var(--accent-light);border-color:var(--accent);color:var(--accent-ink)}
+/* Permite rolar a tabela com o cabeçalho fixo no topo. O resumo do escopo ocupa até duas linhas e os valores ficam alinhados à direita. */
+.table-scroll{overflow:auto;max-height:53vh;min-height:90px;border-block:1px solid var(--line)}
+table{width:100%;min-width:1120px;border-spacing:0;font-size:.83rem}
+th,td{border-bottom:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:middle}
+th{position:sticky;top:0;z-index:1;background:#f4f1ed;font-size:.77rem;white-space:nowrap}
+th button{background:transparent;border:0;padding:0;min-height:28px}
+th button:hover,.contract-link:hover{text-decoration:underline}
+th[aria-sort] button{color:var(--accent-ink)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover,tbody tr:focus-within{background:#fff9f4;cursor:pointer}
+td:nth-child(2){width:34%;min-width:180px}
+td:nth-child(3){max-width:165px;overflow-wrap:anywhere}
+td:nth-child(6),td:nth-child(7){white-space:nowrap}
+.scope-preview{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4;overflow-wrap:anywhere}
+.amount,td:nth-child(5){text-align:right;font-variant-numeric:tabular-nums}
+.contract-link{color:var(--accent-ink);background:transparent;border:0;padding:0;min-height:28px;text-align:left}
+.status{display:inline-block;border-radius:5px;padding:3px 6px;background:#f3efeb;font-size:.74rem;font-weight:650}
+.status.pending,.status.urgent{background:var(--accent-light);color:var(--accent-ink)}
+td.empty{cursor:default;padding:24px;text-align:center;color:var(--muted)}
+/* Formata o rodapé com legenda e paginação. */
+.table-footer{font-size:.8rem;color:var(--muted)}
+.legend::before{content:"";display:inline-block;background:var(--accent);width:8px;height:8px;border-radius:50%;margin-right:6px}
+.pagination{display:flex;align-items:center;gap:8px}
+#keyword-terms{width:100%}
+/* Escurece o fundo dos diálogos e organiza os detalhes do contrato em um painel lateral com rolagem. */
+dialog{color:inherit;background:var(--surface);border:1px solid var(--line)}
+dialog::backdrop{background:#25252570}
+.drawer{position:fixed;inset:0 0 0 auto;margin:0;height:100%;max-height:none;width:min(100%,545px);max-width:none;padding:0}
+.drawer[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.drawer-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line)}
+.drawer-header p{color:var(--muted);font-size:.82rem;margin-bottom:4px}
+.drawer-header h2{font-size:1.35rem}
+.drawer-content{overflow:auto;padding:18px 22px 26px}
+.drawer-content h3{margin:17px 0 5px}
+.drawer-content p,.detail-summary dd{line-height:1.5;overflow-wrap:anywhere}
+#detail-scope{white-space:pre-wrap}
+.detail-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;border-radius:8px;background:#f7f5f2;margin-bottom:12px}
+.detail-summary dt{font-size:.77rem;color:var(--muted)}
+.detail-summary dd{font-weight:650}
+.evidence{display:flex;flex-wrap:wrap;list-style:none;padding:0;gap:6px;margin:8px 0}
+.evidence li{max-width:100%;overflow-wrap:anywhere}
+/* Formata a revisão da importação e limita a altura da lista de alterações. */
+.review-dialog{width:min(650px,calc(100% - 28px));padding:18px;border-radius:var(--radius)}
+.review-dialog p{margin-top:8px}
+#review-details{max-height:55vh;overflow:auto;margin:10px 0}
+#review-details details{padding:8px 0;border-bottom:1px solid var(--line)}
+#review-details summary{cursor:pointer;font-weight:650}
+.review-actions{display:flex;justify-content:flex-end;gap:8px}
+/* Oculta o texto visualmente e o mantém disponível para leitores de tela. */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Reduz o número de colunas dos filtros e dos indicadores em telas médias. */
+@media(max-width:960px){
+  .filter-fields{grid-template-columns:1fr 1fr}
+  .dates{grid-column:1/-1}
+  .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* Adapta o cabeçalho, os filtros e os cartões para telas estreitas. */
+@media(max-width:620px){
+  .frame{width:calc(100% - 24px)}
+  .dashboard{gap:13px;padding-top:13px}
+  .header-inner{flex-wrap:wrap;gap:8px;min-height:0}
+  .identity{gap:9px}
+  .identity h1{font-size:1.15rem;padding-left:9px}
+  .identity img{width:100px}
+  .header-actions{justify-content:space-between;width:100%;text-align:left;gap:8px}
+  .header-actions button{min-height:34px}
+  .filters,.metric{padding:10px}
+  .filter-header{gap:8px;align-items:flex-start;flex-direction:column}
+  .switch{width:100%}
+  .switch button{flex:auto;min-height:38px;font-size:.78rem;padding-inline:4px}
+  .search-field,.dates{grid-column:1/-1}
+  .filter-fields{grid-template-columns:1fr;gap:8px}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .metric{min-height:91px}
+  .table-scroll{max-height:60vh}
+}

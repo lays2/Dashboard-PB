@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Contratos PB | Engeman</title>
+ <link rel="stylesheet" href="/style.css">
+ <!-- Carrega o JavaScript do painel depois que o navegador termina de ler o HTML. -->
+ <script src="/client.js" defer></script>
+</head>
+<body>
+ <header class="site-header">
+  <div class="frame header-inner">
+   <div class="identity"><a href="/" aria-label="Engeman, início"><img src="/engeman.webp" width="150" height="37" alt="Engeman"></a><h1>Contratos PB</h1></div>
+   <div class="header-actions"><span id="updated">Consultando atualização…</span><button id="import" class="primary" hidden>Importar Excel</button><input type="file" id="file" accept=".xlsx" hidden></div>
+  </div>
+ </header>
+ <main class="frame dashboard">
+  <section class="filters panel" aria-labelledby="filters-title">
+   <div class="filter-header">
+    <h2 id="filters-title">Segmento</h2>
+    <div class="switch" role="group" aria-label="Segmento">
+     <button data-category="ONSHORE" aria-pressed="false">Onshore</button>
+     <button data-category="OFFSHORE" aria-pressed="false">Offshore</button>
+     <button data-category="all" aria-pressed="true">Todos os segmentos</button>
+    </div>
+   </div>
+   <div class="filter-fields">
+    <label class="search-field">Buscar contrato<input type="search" id="search" placeholder="Número, objeto ou local"></label>
+    <label>Palavras-chave<select id="keyword-terms"></select></label>
+    <fieldset class="dates"><legend>Encerramento</legend><div>
+     <div class="date-field">
+      <label><span class="sr-only">Encerramento a partir de, no formato dia/mês/ano</span><input id="end-from" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa"></label>
+      <input id="end-from-calendar" type="date" aria-label="Calendário da data inicial">
+     </div>
+     <span aria-hidden="true">até</span>
+     <div class="date-field">
+      <label><span class="sr-only">Encerramento até, no formato dia/mês/ano</span><input id="end-to" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa"></label>
+      <input id="end-to-calendar" type="date" aria-label="Calendário da data final">
+     </div>
+    </div></fieldset>
+    <label>Situação do monitoramento<select id="monitoring-status"><option value="">Todas as situações</option></select></label>
+   </div>
+   <div class="filter-footer">
+    <div class="active-filters" aria-label="Filtros ativos" id="active-label" aria-live="polite"></div>
+    <button id="clear" class="quiet">Limpar filtros</button>
+   </div>
+  </section>
+  <p id="message" class="notice" role="status"></p>
+  <section class="metrics" aria-label="Indicadores">
+   <div class="metric"><span>Quantidade total</span><strong id="count">—</strong><small>Contratos distintos</small></div>
+   <div class="metric"><span>Valor Fixado</span><strong id="total">—</strong></div>
+   <button class="metric" data-metric="large" aria-pressed="false"><span>Acima de 20 milhões</span><strong id="large">—</strong><small>Valor Fixado em milhões</small></button>
+   <button class="metric" data-metric="ending" aria-pressed="false"><span>Vencem até o fim de 2026</span><strong id="ending">—</strong><small id="reference-date"></small></button>
+   <button class="metric" data-metric="profile" aria-pressed="false"><span>Perfil Engeman</span><strong id="profile">—</strong><small>Com palavra-chave do perfil</small></button>
+  </section>
+  <section class="panel forecast" aria-labelledby="forecast-title">
+   <h2 id="forecast-title">Previsão de relançamentos</h2>
+   <p>Data de referência para monitoramento, calculada 150 dias antes do fim do contrato. A publicação depende de confirmação.</p>
+   <p id="forecast-empty" role="status" hidden>Nenhuma previsão futura para os filtros aplicados.</p>
+   <div id="forecast-months" class="forecast-months" role="group" aria-label="Contratos previstos por mês"></div>
+  </section>
+  <section class="panel table-panel" aria-labelledby="list-title">
+   <div class="toolbar">
+    <div><h2 id="list-title" tabindex="-1">Carteira de contratos</h2><p id="result" role="status">Carregando a base de contratos…</p></div>
+    <button id="review-filter" aria-pressed="false" disabled>Revisar classificação</button>
+   </div>
+   <div class="table-scroll" tabindex="0" aria-label="Tabela de contratos">
+    <table>
+     <thead><tr>
+      <th scope="col">Número do contrato</th><th scope="col">Objeto</th><th scope="col">Unidade</th><th scope="col">Segmento</th>
+      <th id="value-head" class="amount" scope="col"><button id="sort-value">Valor <span id="value-arrow" aria-hidden="true"></span></button></th>
+      <th id="end-head" scope="col" aria-sort="ascending"><button id="sort-end">Data Fim <span id="end-arrow" aria-hidden="true">↑</span></button></th>
+      <th scope="col">Data estimada de relançamento</th><th scope="col">Situação do monitoramento</th>
+      <th scope="col">Perfil Engeman</th><th scope="col">Palavras-chave encontradas</th>
+     </tr></thead>
+     <tbody id="rows"></tbody>
+    </table>
+   </div>
+   <footer class="table-footer"><span class="legend">Vence em até 30 dias</span><div class="pagination"><button id="prev" disabled>Anterior</button><span id="page">—</span><button id="next" disabled>Próxima</button></div></footer>
+  </section>
+ </main>
+
+ <dialog id="contract-detail" class="drawer" aria-labelledby="detail-title">
+  <div class="drawer-header"><div><p>Detalhes do contrato</p><h2 id="detail-title"></h2></div><form method="dialog"><button id="close-detail" autofocus>Fechar</button></form></div>
+  <div class="drawer-content">
+   <dl class="detail-summary">
+    <div><dt>Segmento</dt><dd id="detail-segment"></dd></div>
+    <div><dt>Perfil Engeman</dt><dd id="detail-profile"></dd></div>
+    <div><dt>Valor</dt><dd id="detail-value"></dd></div>
+    <div><dt>Encerramento</dt><dd id="detail-end"></dd></div>
+   </dl>
+   <p id="detail-review" class="status pending" hidden></p>
+   <h3>Objeto do contrato</h3><p id="detail-scope"></p>
+   <h3>Local de execução</h3><p id="detail-unit"></p>
+   <p id="detail-identified-sites" hidden></p>
+   <h3>Palavras-chave da PAL.CHAVE</h3>
+   <ul id="detail-evidence" class="evidence"></ul>
+   <p id="no-evidence">Nenhuma palavra-chave registrada para este contrato.</p>
+  </div>
+ </dialog>
+
+ <dialog id="review" class="review-dialog" aria-labelledby="review-title">
+  <h2 id="review-title">Prévia da importação</h2>
+  <p id="review-summary" role="status"></p><div id="review-details"></div>
+  <form method="dialog" class="review-actions"><button id="dismiss">Fechar</button><button id="publish" class="primary" type="button" hidden>Publicar atualização</button></form>
+ </dialog>
+</body>
+</html>

@@ -1,4 +1,5 @@
 {
+  "type": "module",
   "dependencies": {
     "esbuild": "^0.28.2",
     "fast-xml-parser": "^5.12.1",

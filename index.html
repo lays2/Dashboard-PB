@@ -24,7 +24,12 @@
         </div>
       </div>
     </header>
-    <main class="frame dashboard">
+    <nav class="frame dashboard-nav" aria-label="Visões do painel">
+      <a href="#carteira" aria-current="page">Carteira de contratos</a>
+      <a href="#informacoes-gerais">Informações gerais</a>
+    </nav>
+    <p id="message" class="frame notice dashboard-message" role="status"></p>
+    <main id="carteira" class="frame dashboard">
       <!-- Os controles definem o recorte aplicado aos indicadores, à previsão e à tabela. -->
       <section class="filters panel" aria-labelledby="filters-title">
         <div class="filter-header">
@@ -88,7 +93,6 @@
           <button id="clear" class="quiet">Limpar filtros</button>
         </div>
       </section>
-      <p id="message" class="notice" role="status"></p>
       <!-- Os indicadores com botão também filtram a tabela. -->
       <section class="metrics" aria-label="Indicadores">
         <div class="metric">
@@ -178,6 +182,234 @@
         </footer>
       </section>
     </main>
+
+    <main
+      id="informacoes-gerais"
+      class="frame dashboard general-dashboard"
+      aria-labelledby="general-title"
+      hidden
+    >
+      <header class="general-heading">
+        <div>
+          <h1 id="general-title">Contratos PB — Informações Gerais</h1>
+          <p>Visão estratégica do mercado contratual e oportunidades comerciais.</p>
+        </div>
+        <div class="general-source">
+          <p id="general-updated"></p>
+          <p id="general-processed"></p>
+          <button type="button" id="general-quality-open" class="quiet" hidden>
+            Ver qualidade dos dados
+          </button>
+        </div>
+      </header>
+      <p id="general-state" class="panel general-state" role="status">Carregando a base de contratos…</p>
+      <div id="general-content" class="general-content" hidden>
+        <section class="filters panel" aria-labelledby="general-filters-title">
+          <div class="filter-header">
+            <h2 id="general-filters-title">Segmento</h2>
+            <div class="switch general-switch" role="group" aria-label="Perspectiva operacional">
+              <button type="button" data-general-segment="ONSHORE" aria-pressed="false">Onshore</button>
+              <button type="button" data-general-segment="OFFSHORE" aria-pressed="false">Offshore</button>
+              <button type="button" data-general-segment="all" aria-pressed="true">Onshore + Offshore</button>
+            </div>
+          </div>
+          <div class="filter-fields general-filter-fields">
+            <label>
+              Ano de corte
+              <input id="general-cutoff" type="number" min="1900" max="9999" step="1" value="2026" />
+            </label>
+            <label>
+              Site
+              <select id="general-site"></select>
+            </label>
+            <label>
+              Escopo
+              <select id="general-scope"></select>
+            </label>
+            <label>
+              Fornecedor
+              <select id="general-supplier"></select>
+            </label>
+            <label>
+              Perfil Engeman
+              <select id="general-profile"></select>
+            </label>
+            <label>
+              Status contratual
+              <select id="general-status"></select>
+            </label>
+            <label>
+              Moeda
+              <select id="general-currency"></select>
+            </label>
+            <div class="general-range">
+              <label>
+                Valor mínimo
+                <input
+                  id="general-minValue"
+                  type="text"
+                  inputmode="decimal"
+                  aria-describedby="general-range-help"
+                  disabled
+                />
+              </label>
+              <label>
+                Valor máximo
+                <input
+                  id="general-maxValue"
+                  type="text"
+                  inputmode="decimal"
+                  aria-describedby="general-range-help"
+                  disabled
+                />
+              </label>
+              <p id="general-range-help">Selecione uma moeda para informar o intervalo de valores.</p>
+            </div>
+          </div>
+          <p id="general-filter-error" class="notice" role="status"></p>
+          <div class="filter-footer">
+            <div
+              id="general-chips"
+              class="active-filters"
+              aria-label="Filtros ativos"
+              aria-live="polite"
+            ></div>
+            <button type="button" id="general-clear" class="quiet">Limpar filtros</button>
+          </div>
+        </section>
+
+        <details id="general-quality" class="panel general-quality">
+          <summary id="general-quality-summary"></summary>
+          <ul id="general-quality-list"></ul>
+        </details>
+        <div class="general-money">
+          <p class="general-money-note">
+            Valores por moeda original. A conversão para reais aguarda homologação. O limite de R$ 20 milhões
+            considera somente contratos com valor em BRL.
+          </p>
+          <label>
+            Moeda dos gráficos
+            <select id="general-value-currency"></select>
+          </label>
+        </div>
+        <section id="general-cards" class="general-cards" aria-label="Indicadores de mercado"></section>
+
+        <div class="general-charts">
+          <section class="panel general-chart general-chart-major" aria-labelledby="general-funnel-title">
+            <div class="general-chart-heading">
+              <h2 id="general-funnel-title">Funil estratégico comercial</h2>
+              <label class="sr-only" for="general-funnel-mode">Medida do funil</label>
+              <select id="general-funnel-mode" data-general-mode="funnel">
+                <option value="count">Quantidade</option>
+                <option value="value">Valor</option>
+              </select>
+            </div>
+            <p class="general-chart-note">
+              As barras são comparativas enquanto as etapas estratégicas aguardam homologação.
+            </p>
+            <div id="general-funnel"></div>
+          </section>
+          <section class="panel general-chart general-chart-major" aria-labelledby="general-years-title">
+            <div class="general-chart-heading">
+              <h2 id="general-years-title">Encerramentos por ano</h2>
+              <label class="sr-only" for="general-years-mode">Medida dos encerramentos</label>
+              <select id="general-years-mode" data-general-mode="years">
+                <option value="count">Quantidade</option>
+                <option value="value">Valor</option>
+              </select>
+            </div>
+            <div id="general-years"></div>
+          </section>
+          <section class="panel general-chart general-chart-minor" aria-labelledby="general-segments-title">
+            <div class="general-chart-heading">
+              <h2 id="general-segments-title">Distribuição por segmento</h2>
+              <label class="sr-only" for="general-segments-mode">Medida da distribuição por segmento</label>
+              <select id="general-segments-mode">
+                <option value="count">Quantidade</option>
+                <option value="value">Valor</option>
+              </select>
+            </div>
+            <p class="general-chart-note">
+              A comparação ignora a perspectiva Onshore/Offshore e mantém os demais filtros. Cada contrato
+              aparece uma vez.
+            </p>
+            <div id="general-segments"></div>
+          </section>
+          <section class="panel general-chart general-chart-minor" aria-labelledby="general-sites-title">
+            <div class="general-chart-heading">
+              <h2 id="general-sites-title">Ranking de sites</h2>
+              <label class="sr-only" for="general-sites-mode">Medida do ranking de sites</label>
+              <select id="general-sites-mode" data-general-mode="sites">
+                <option value="count">Quantidade</option>
+                <option value="value">Valor</option>
+              </select>
+            </div>
+            <p class="general-chart-note">As 10 unidades de maior concentração, pelo campo SITE GERAL.</p>
+            <div id="general-sites"></div>
+          </section>
+          <section class="panel general-chart general-chart-minor" aria-labelledby="general-scopes-title">
+            <div class="general-chart-heading">
+              <h2 id="general-scopes-title">Distribuição por escopo</h2>
+              <label class="sr-only" for="general-scopes-mode">Medida da distribuição por escopo</label>
+              <select id="general-scopes-mode" data-general-mode="scopes">
+                <option value="count">Quantidade</option>
+                <option value="value">Valor</option>
+              </select>
+            </div>
+            <div id="general-scopes"></div>
+          </section>
+        </div>
+
+        <section
+          id="general-explorer"
+          class="panel table-panel general-explorer"
+          aria-labelledby="general-explorer-title"
+        >
+          <div class="toolbar">
+            <div>
+              <h2 id="general-explorer-title" tabindex="-1">Explorador de contratos</h2>
+              <p id="general-explorer-summary" role="status"></p>
+            </div>
+            <label class="general-search">
+              Buscar nos contratos
+              <input
+                id="general-query"
+                type="search"
+                placeholder="Número, ICJ, fornecedor ou descrição"
+                aria-describedby="general-query-help"
+              />
+              <small id="general-query-help">A busca se aplica somente a esta tabela.</small>
+            </label>
+          </div>
+          <div class="table-scroll" tabindex="0" aria-label="Contratos do recorte">
+            <table>
+              <thead id="general-table-head"></thead>
+              <tbody id="general-table-body"></tbody>
+            </table>
+          </div>
+          <footer class="table-footer">
+            <span id="general-page-summary"></span>
+            <div class="pagination">
+              <button type="button" id="general-prev">Anterior</button>
+              <button type="button" id="general-next">Próxima</button>
+            </div>
+          </footer>
+        </section>
+      </div>
+    </main>
+
+    <dialog id="general-detail" class="drawer" aria-labelledby="general-detail-title">
+      <div class="drawer-header">
+        <div>
+          <p>Detalhes do contrato</p>
+          <h2 id="general-detail-title"></h2>
+        </div>
+        <form method="dialog"><button autofocus>Fechar</button></form>
+      </div>
+      <div class="drawer-content">
+        <dl id="general-detail-fields" class="detail-summary"></dl>
+      </div>
+    </dialog>
 
     <!-- O painel lateral exibe os detalhes e as evidências do contrato escolhido. -->
     <dialog id="contract-detail" class="drawer" aria-labelledby="detail-title">

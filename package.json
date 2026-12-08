@@ -1,5 +1,10 @@
 {
   "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "npm run build && node .local-preview.mjs",
+    "test": "npm run build && node --test"
+  },
   "dependencies": {
     "esbuild": "^0.28.2",
     "fast-xml-parser": "^5.12.1",

@@ -1,4 +1,5 @@
 import { keyFor } from './analytics.mjs';
+import { normalize } from './classification.mjs';
 // Nomes exibidos na prévia quando um campo muda.
 const labels = {
   company: 'Contratada',
@@ -30,9 +31,23 @@ const canonical = (value) =>
         .join('|')
     : (value ?? null);
 
+// Inclui na prévia campos analíticos que só existem nas colunas de origem.
+const sourceLabels = { ICJ: 'ICJ', STATUS_CONTRATO: 'Status contratual', PUBLICA: 'Previsão de publicação' };
+const sourceColumns = (headers) =>
+  new Map((headers ?? []).map((header, index) => [normalize(header), index]));
+const sourceValues = (contract, index) => {
+  if (index === undefined) return null;
+  const values = (contract.exportRows ?? [])
+    .map((row) => row[index])
+    .filter((value) => value != null && value !== '');
+  return values.length ? canonical([...new Set(values)]) : null;
+};
+
 // Compara as bases pelo número normalizado do contrato. Os registros da base anterior que sobrarem foram removidos.
-export function compareSnapshots(previous, next) {
+export function compareSnapshots(previous, next, { previousHeaders, nextHeaders } = {}) {
   const remaining = new Map(previous.map((contract) => [keyFor(contract.id), contract]));
+  const previousColumns = sourceColumns(previousHeaders);
+  const nextColumns = sourceColumns(nextHeaders);
   const added = [],
     edited = [];
   for (const contract of next) {
@@ -47,6 +62,13 @@ export function compareSnapshots(previous, next) {
     const fields = Object.keys(labels)
       .filter((field) => canonical(old[field]) !== canonical(contract[field]))
       .map((field) => labels[field]);
+    for (const [header, label] of Object.entries(sourceLabels)) {
+      if (
+        sourceValues(old, previousColumns.get(header)) !== sourceValues(contract, nextColumns.get(header))
+      ) {
+        fields.push(label);
+      }
+    }
     if (fields.length) edited.push({ ...row, fields });
   }
   const removed = [...remaining.values()].map(({ id, company }) => ({ id, company }));

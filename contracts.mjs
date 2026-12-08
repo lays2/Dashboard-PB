@@ -142,7 +142,8 @@ export function importWorkbook(bytes) {
   const shared = files['xl/sharedStrings.xml']
     ? list(read(files, 'xl/sharedStrings.xml').sst.si).map(rich)
     : [];
-  const offset = ['1', 'true'].includes(workbook.workbookPr?.['@_date1904']) ? 24107 : 25569;
+  const excelDateSystem = ['1', 'true'].includes(workbook.workbookPr?.['@_date1904']) ? 1904 : 1900;
+  const offset = excelDateSystem === 1904 ? 24107 : 25569;
   if (!sheetFiles[path]) throw Error('Não foi possível localizar a aba de contratos.');
   const sheetXml = strFromU8(sheetFiles[path]);
   if (/<!DOCTYPE|<!ENTITY/i.test(sheetXml)) throw Error('XML inválido.');
@@ -273,8 +274,15 @@ export function importWorkbook(bytes) {
     const get = (key) => (subtotalColumns.has(columns[key]) ? '' : (data[columns[key]] ?? ''));
     const id = get('id');
     // Ignora linhas vazias e registra linhas que contêm dados sem identificar o contrato.
-    if (!id) {
-      if (!get('company') && !get('scope') && !get('textoIcj') && !get('value') && !get('grossBalance'))
+    if (!id || id === '#' || id === '-') {
+      if (
+        !id &&
+        !get('company') &&
+        !get('scope') &&
+        !get('textoIcj') &&
+        !get('value') &&
+        !get('grossBalance')
+      )
         continue;
       issues.push('Linha ' + row['@_r'] + ' sem número de contrato.');
       continue;
@@ -327,11 +335,13 @@ export function importWorkbook(bytes) {
           line: row['@_r'],
           texts,
           source,
-          exportRows: [exportRow]
+          exportRows: [exportRow],
+          exportLineNumbers: [Number(row['@_r']) || null]
         });
         continue;
       }
       previous.exportRows.push(exportRow);
+      previous.exportLineNumbers.push(Number(row['@_r']) || null);
       // Registra conflitos em campos escalares e reúne operações e textos distintos das linhas repetidas.
       const fields = {
         value: 'valor',
@@ -360,52 +370,57 @@ export function importWorkbook(bytes) {
   if (!contracts.size && !issues.length) throw Error('A planilha não contém contratos.');
   // Ordena e combina os textos acumulados para produzir um único registro por contrato.
   return {
-    contracts: [...contracts.values()].map(({ current, texts, locations, declared, source, exportRows }) => {
-      // Guarda o trecho original e a origem de cada ocorrência para o painel de detalhes.
-      const keywordMatches = [];
-      let keyword = false;
-      for (const [field, values] of Object.entries(source)) {
-        for (const value of values) {
-          const matches = keywordTokens(value);
-          const normalized = matches.map((match) => normalize(match[0]));
-          for (const [index, word] of normalized.entries())
-            for (const { term, words } of byStart.get(word) ?? []) {
-              if (!words.every((part, offset) => normalized[index + offset] === part)) continue;
-              const last = matches[index + words.length - 1];
-              const snippet = value.slice(matches[index].index, last.index + last[0].length);
-              if (engemanTerms.has(term)) keyword = true;
-              for (const entry of catalog.get(term) ?? [])
-                keywordMatches.push({ term, field: keywordFields[field], snippet, ...entry });
-            }
+    contracts: [...contracts.values()].map(
+      ({ current, texts, locations, declared, source, exportRows, exportLineNumbers }) => {
+        // Guarda o trecho original e a origem de cada ocorrência para o painel de detalhes.
+        const keywordMatches = [];
+        let keyword = false;
+        for (const [field, values] of Object.entries(source)) {
+          for (const value of values) {
+            const matches = keywordTokens(value);
+            const normalized = matches.map((match) => normalize(match[0]));
+            for (const [index, word] of normalized.entries())
+              for (const { term, words } of byStart.get(word) ?? []) {
+                if (!words.every((part, offset) => normalized[index + offset] === part)) continue;
+                const last = matches[index + words.length - 1];
+                const snippet = value.slice(matches[index].index, last.index + last[0].length);
+                if (engemanTerms.has(term)) keyword = true;
+                for (const entry of catalog.get(term) ?? [])
+                  keywordMatches.push({ term, field: keywordFields[field], snippet, ...entry });
+              }
+          }
         }
+        const classification = classify({
+          scopes: [...texts.scope],
+          locations: [...locations],
+          declared: [...declared]
+        });
+        const site = classification.evidence.some((hit) => hit.field === 'Local');
+        const hasPlaceholder = Object.values(source).some((values) =>
+          [...values].some((value) => ['-', '#'].includes(value.trim()))
+        );
+        // Um termo do perfil só conta quando os campos analisados não contêm marcadores de preenchimento.
+        const inProfile = keyword && !hasPlaceholder;
+        return {
+          ...current,
+          ...classification,
+          ...Object.fromEntries(
+            Object.entries(texts).map(([field, values]) => [field, [...values].sort().join(' / ')])
+          ),
+          ...Object.fromEntries(Object.entries(source).map(([field, values]) => [field, [...values].sort()])),
+          keywordMatches,
+          exportRows,
+          exportLineNumbers,
+          profile: inProfile ? 'Sim' : 'Não',
+          profileReason: inProfile ? (site ? 'Ambos' : 'Somente palavra-chave') : ''
+        };
       }
-      const classification = classify({
-        scopes: [...texts.scope],
-        locations: [...locations],
-        declared: [...declared]
-      });
-      const site = classification.evidence.some((hit) => hit.field === 'Local');
-      const hasPlaceholder = Object.values(source).some((values) =>
-        [...values].some((value) => ['-', '#'].includes(value.trim()))
-      );
-      // Um termo do perfil só conta quando os campos analisados não contêm marcadores de preenchimento.
-      const inProfile = keyword && !hasPlaceholder;
-      return {
-        ...current,
-        ...classification,
-        ...Object.fromEntries(
-          Object.entries(texts).map(([field, values]) => [field, [...values].sort().join(' / ')])
-        ),
-        ...Object.fromEntries(Object.entries(source).map(([field, values]) => [field, [...values].sort()])),
-        keywordMatches,
-        exportRows,
-        profile: inProfile ? 'Sim' : 'Não',
-        profileReason: inProfile ? (site ? 'Ambos' : 'Somente palavra-chave') : ''
-      };
-    }),
+    ),
     issues,
     fixedKeywords,
     keywordCatalog: Object.fromEntries(catalog),
+    exportSheet: sheet['@_name'],
+    excelDateSystem,
     exportHeaders: exportColumns.map((column) => headers[column])
   };
 }

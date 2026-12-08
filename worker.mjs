@@ -74,7 +74,10 @@ export default {
           }
           const current = await env.BUCKET.get(fileKey);
           const previous = current ? await current.json() : empty;
-          const preview = compareSnapshots(previous.contracts, result.contracts);
+          const preview = compareSnapshots(previous.contracts, result.contracts, {
+            previousHeaders: previous.exportHeaders,
+            nextHeaders: result.exportHeaders
+          });
           if (result.issues.length) return response({ ...preview, issues: result.issues, token: null });
           // Guarda o token, a data de criação e a versão da base usada para gerar a prévia.
           const token = crypto.randomUUID();
@@ -103,6 +106,8 @@ export default {
           contracts: draft.contracts,
           fixedKeywords: draft.fixedKeywords,
           keywordCatalog: draft.keywordCatalog,
+          exportSheet: draft.exportSheet,
+          excelDateSystem: draft.excelDateSystem,
           exportHeaders: draft.exportHeaders,
           updatedAt
         };

@@ -13,11 +13,13 @@ import {
   cutoff
 } from './analytics.mjs';
 import { cleanKeyword } from './keyword-text.mjs';
+import { createGeneralDashboard } from './general-dashboard.js';
 
 // Reúne os elementos da página e os controles que alteram o recorte do painel.
 const el = Object.fromEntries([...document.querySelectorAll('[id]')].map((node) => [node.id, node]));
 const segmentButtons = [...document.querySelectorAll('[data-category]')];
 const metricButtons = [...document.querySelectorAll('[data-metric]')];
+const generalDashboard = createGeneralDashboard();
 // Usa os formatos brasileiros nos números exibidos e uma comparação numérica para ordenar os contratos.
 const count = new Intl.NumberFormat('pt-BR');
 const fixedNumber = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -386,6 +388,7 @@ function apply(data) {
   el.import.hidden = !data.editor;
   ready = true;
   refresh();
+  generalDashboard.apply(data);
 }
 
 // Lê a resposta da API e transforma falhas em mensagens para a interface.
@@ -573,6 +576,7 @@ fetch('/api/base')
   .catch((error) => {
     el.updated.textContent = 'Atualização indisponível';
     el.result.textContent = 'Não foi possível carregar a base. ' + error.message;
+    generalDashboard.fail();
   });
 // Recalcula os vencimentos se a página continuar aberta após a mudança de dia em São Paulo.
 let currentDay = today();

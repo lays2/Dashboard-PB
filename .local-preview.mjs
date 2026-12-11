@@ -1,5 +1,6 @@
-﻿import http from 'node:http';
+import http from 'node:http';
 import { randomUUID } from 'node:crypto';
+import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { Readable } from 'node:stream';
 import worker from './dist/server/index.js';
 
@@ -7,7 +8,17 @@ import worker from './dist/server/index.js';
 const host = '127.0.0.1:8794';
 const origin = 'http://' + host;
 const editor = 'local@example.invalid';
+const publishedKey = 'contracts.json';
+const dataDirectory = new URL('./.local-data/', import.meta.url);
+const publishedFile = new URL(publishedKey, dataDirectory);
 const objects = new Map();
+
+try {
+  objects.set(publishedKey, JSON.parse(readFileSync(publishedFile, 'utf8')));
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
+
 // Reproduz a gravação condicional do armazenamento usando a versão de cada objeto.
 const BUCKET = {
   async get(key) {
@@ -19,7 +30,19 @@ const BUCKET = {
     if (onlyIf?.etagMatches && current?.etag !== onlyIf.etagMatches) return null;
     if (onlyIf?.etagDoesNotMatch === '*' && current) return null;
     const etag = randomUUID();
-    objects.set(key, { body, etag });
+    const object = { body, etag };
+    if (key === publishedKey) {
+      mkdirSync(dataDirectory, { recursive: true });
+      const pendingFile = new URL(publishedKey + '.' + etag + '.tmp', dataDirectory);
+      try {
+        writeFileSync(pendingFile, JSON.stringify(object), { flag: 'wx' });
+        renameSync(pendingFile, publishedFile);
+      } catch (error) {
+        rmSync(pendingFile, { force: true });
+        throw error;
+      }
+    }
+    objects.set(key, object);
     return { etag };
   }
 };

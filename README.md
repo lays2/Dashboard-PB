@@ -23,7 +23,7 @@ node .local-preview.mjs
 
 No PowerShell, use `npm.cmd ci` se a execução de `npm.ps1` estiver bloqueada.
 
-Abra o [painel local](http://127.0.0.1:8794). A base começa vazia, e os dados importados ficam em memória até o servidor ser encerrado.
+Abra o [painel local](http://127.0.0.1:8794). A base começa vazia na primeira execução. Depois que você importar e publicar a planilha, o painel salva a base em `.local-data/contracts.json` e a carrega ao iniciar. A pasta `.local-data/` fica fora do Git.
 
 ## Importar a base de contratos
 
